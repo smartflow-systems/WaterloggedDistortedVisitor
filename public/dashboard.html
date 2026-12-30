@@ -10,14 +10,14 @@
       display: flex; align-items: center; gap: 12px; margin-left: auto;
     }
     .usage-pill {
-      background: rgba(212,175,55,0.12); border: 1px solid rgba(212,175,55,0.3);
+      background: rgba(250,204,21,0.12); border: 1px solid rgba(250,204,21,0.3);
       border-radius: 20px; padding: 5px 12px; font-size: 12px;
-      color: hsl(45,90%,65%); font-weight: 600; white-space: nowrap;
+      color: #FACC15; font-weight: 600; white-space: nowrap;
     }
     .usage-pill.limit { background:rgba(248,81,73,0.1); border-color:rgba(248,81,73,0.3); color:#f85149; }
     .upgrade-btn {
-      background: linear-gradient(135deg, hsl(45,95%,60%), hsl(35,85%,45%));
-      color: #0a0a0f; border: none; border-radius: 8px;
+      background: #FACC15;
+      color: #0C0A09; border: none; border-radius: 8px;
       padding: 7px 16px; font-size: 12px; font-weight: 800;
       cursor: pointer; white-space: nowrap; transition: opacity .2s;
     }
@@ -27,21 +27,21 @@
     }
     .user-avatar {
       width: 34px; height: 34px; border-radius: 50%;
-      background: linear-gradient(135deg, hsl(45,95%,55%), hsl(35,90%,40%));
-      color: #0a0a0f; display:flex; align-items:center; justify-content:center;
+      background: #FACC15;
+      color: #0C0A09; display:flex; align-items:center; justify-content:center;
       font-weight: 800; font-size: 13px; cursor: pointer;
-      border: 2px solid rgba(212,175,55,0.4);
+      border: 2px solid rgba(250,204,21,0.4);
     }
     .user-dropdown {
       display: none; position: absolute; right: 0; top: calc(100% + 8px);
-      background: rgba(15,15,25,0.97); border: 1px solid rgba(212,175,55,0.25);
+      background: rgba(23,21,18,0.97); border: 1px solid rgba(250,204,21,0.25);
       border-radius: 12px; min-width: 180px; padding: 8px;
       box-shadow: 0 8px 32px rgba(0,0,0,0.5); z-index: 100;
     }
     .user-dropdown.open { display: block; }
     .user-dropdown-name { padding: 8px 12px 4px; font-size: 13px; font-weight: 700; color: var(--text-primary); }
     .user-dropdown-email { padding: 0 12px 8px; font-size: 11px; color: var(--text-secondary); border-bottom: 1px solid rgba(255,255,255,0.08); margin-bottom:4px; }
-    .user-dropdown-plan { padding:6px 12px; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; color:hsl(45,90%,65%); }
+    .user-dropdown-plan { padding:6px 12px; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; color:#FACC15; }
     .logout-btn {
       width: 100%; text-align: left; background: none; border: none;
       padding: 9px 12px; font-size: 13px; color: var(--text-secondary);
@@ -49,14 +49,14 @@
     }
     .logout-btn:hover { background: rgba(255,255,255,0.06); color: var(--text-primary); }
     .upgrade-wall {
-      background: rgba(212,175,55,0.06); border: 1px solid rgba(212,175,55,0.25);
+      background: rgba(250,204,21,0.06); border: 1px solid rgba(250,204,21,0.25);
       border-radius: 14px; padding: 28px; text-align: center; margin-top: 20px;
     }
-    .upgrade-wall h3 { color: hsl(45,90%,65%); margin: 0 0 8px; font-size: 18px; }
+    .upgrade-wall h3 { color: #FACC15; margin: 0 0 8px; font-size: 18px; }
     .upgrade-wall p { color: var(--text-secondary); font-size: 13px; margin: 0 0 20px; line-height: 1.6; }
     .upgrade-wall-btn {
-      background: linear-gradient(135deg, hsl(45,95%,60%), hsl(35,85%,45%));
-      color: #0a0a0f; border: none; border-radius: 10px;
+      background: #FACC15;
+      color: #0C0A09; border: none; border-radius: 10px;
       padding: 12px 28px; font-size: 14px; font-weight: 800;
       cursor: pointer; transition: opacity .2s;
     }
@@ -97,10 +97,10 @@
 
     <div id="main-content" style="display:none;">
       <nav class="tab-nav">
+        <button class="tab-btn" data-tab="settings"><span class="tab-icon">⚙️</span>Settings</button>
         <button class="tab-btn active" data-tab="onboarding"><span class="tab-icon">👤</span>Client Onboarding</button>
         <button class="tab-btn" data-tab="launch-kit"><span class="tab-icon">🚀</span>Service Launch Kit</button>
         <button class="tab-btn" data-tab="outreach"><span class="tab-icon">📣</span>Outreach Campaigns</button>
-        <button class="tab-btn" data-tab="settings"><span class="tab-icon">⚙️</span>Settings</button>
       </nav>
 
       <!-- CLIENT ONBOARDING WIZARD -->

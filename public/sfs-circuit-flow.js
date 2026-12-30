@@ -23,10 +23,10 @@
       connectionDistance: 150,
       mouseRadius: 200,
       colors: {
-        particle: 'rgba(212, 175, 55, 0.8)',      // Gold particles
-        particleGlow: 'rgba(212, 175, 55, 0.4)',  // Gold glow
-        line: 'rgba(212, 175, 55, 0.2)',          // Gold connections
-        node: 'rgba(212, 175, 55, 0.6)',          // Gold nodes
+        particle: 'rgba(250, 204, 21, 0.8)',      // Gold particles
+        particleGlow: 'rgba(250, 204, 21, 0.4)',  // Gold glow
+        line: 'rgba(250, 204, 21, 0.2)',          // Gold connections
+        node: 'rgba(250, 204, 21, 0.6)',          // Gold nodes
       },
       fadeOnHidden: true,
     },
@@ -121,7 +121,7 @@
           particle.x, particle.y, particle.radius * 3
         );
         gradient.addColorStop(0, this.config.colors.particleGlow);
-        gradient.addColorStop(1, 'rgba(212, 175, 55, 0)');
+        gradient.addColorStop(1, 'rgba(250, 204, 21, 0)');
         this.ctx.fillStyle = gradient;
         this.ctx.arc(particle.x, particle.y, particle.radius * 3, 0, Math.PI * 2);
         this.ctx.fill();
@@ -144,7 +144,7 @@
           if (distance < this.config.connectionDistance) {
             const opacity = 1 - (distance / this.config.connectionDistance);
             this.ctx.beginPath();
-            this.ctx.strokeStyle = `rgba(212, 175, 55, ${opacity * 0.2})`;
+            this.ctx.strokeStyle = `rgba(250, 204, 21, ${opacity * 0.2})`;
             this.ctx.lineWidth = opacity * 2;
             this.ctx.moveTo(p1.x, p1.y);
             this.ctx.lineTo(p2.x, p2.y);
@@ -168,8 +168,8 @@
           node.x, node.y, 0,
           node.x, node.y, radius * 4
         );
-        gradient.addColorStop(0, `rgba(212, 175, 55, ${0.3 * pulse})`);
-        gradient.addColorStop(1, 'rgba(212, 175, 55, 0)');
+        gradient.addColorStop(0, `rgba(250, 204, 21, ${0.3 * pulse})`);
+        gradient.addColorStop(1, 'rgba(250, 204, 21, 0)');
         this.ctx.fillStyle = gradient;
         this.ctx.arc(node.x, node.y, radius * 4, 0, Math.PI * 2);
         this.ctx.fill();
@@ -182,7 +182,7 @@
 
         // Node ring
         this.ctx.beginPath();
-        this.ctx.strokeStyle = `rgba(212, 175, 55, ${pulse})`;
+        this.ctx.strokeStyle = `rgba(250, 204, 21, ${pulse})`;
         this.ctx.lineWidth = 2;
         this.ctx.arc(node.x, node.y, radius + 5, 0, Math.PI * 2);
         this.ctx.stroke();
@@ -191,7 +191,7 @@
 
     render() {
       // Clear canvas with fade effect
-      this.ctx.fillStyle = 'rgba(20, 20, 20, 0.1)';
+      this.ctx.fillStyle = 'rgba(12, 10, 9, 0.1)';
       this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
 
       this.drawConnections();
@@ -231,7 +231,7 @@
       document.addEventListener('visibilitychange', () => {
         if (!document.hidden && this.config.fadeOnHidden) {
           // Resume animation
-          this.ctx.fillStyle = 'rgba(20, 20, 20, 1)';
+          this.ctx.fillStyle = 'rgba(12, 10, 9, 1)';
           this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
         }
       });

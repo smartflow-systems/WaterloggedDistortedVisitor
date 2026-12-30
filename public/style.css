@@ -1,30 +1,32 @@
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700;800&display=swap');
+
 /* ===========================
    SFS FAMILY THEME
    =========================== */
 
 :root {
-  --sf-black: hsl(0, 0%, 8%);
-  --sf-brown: hsl(25, 15%, 12%);
-  --sf-gold: hsl(45, 95%, 65%);
-  --sf-gold-light: hsl(45, 95%, 75%);
-  --sf-gold-dark: hsl(45, 95%, 55%);
-  --foreground: hsl(45, 20%, 95%);
-  --muted-foreground: hsl(45, 10%, 65%);
-  --card: hsl(25, 15%, 10%);
-  --border: hsl(45, 30%, 22%);
-  --border-gold: hsl(45, 95%, 65%);
-  --glass-bg: hsla(25, 15%, 12%, 0.75);
-  --glass-border: hsla(45, 95%, 65%, 0.2);
+  --sf-black: #0C0A09;
+  --sf-brown: #171512;
+  --sf-gold: #FACC15;
+  --sf-gold-light: #FDE047;
+  --sf-gold-dark: #EAB308;
+  --foreground: #F3EEE6;
+  --muted-foreground: #A89E8D;
+  --card: #1E1B17;
+  --border: #2A261F;
+  --border-gold: #FACC15;
+  --glass-bg: rgba(23, 21, 18, 0.75);
+  --glass-border: rgba(250, 204, 21, 0.2);
   --glass-blur: 16px;
   --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.5);
   --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.6);
   --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.7);
-  --shadow-gold: 0 0 20px hsla(45, 95%, 65%, 0.25);
+  --shadow-gold: 0 2px 10px rgba(0, 0, 0, 0.45);
   --success: hsl(142, 70%, 55%);
   --success-bg: hsl(142, 30%, 8%);
   --warning: hsl(38, 92%, 60%);
   --error: hsl(0, 72%, 55%);
-  --accent: hsl(45, 95%, 65%);
+  --accent: #FACC15;
   --radius: 8px;
   --radius-lg: 14px;
   --duration-fast: 150ms;
@@ -44,12 +46,16 @@ html {
 }
 
 body {
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', sans-serif;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   background: var(--sf-black);
   color: var(--foreground);
   line-height: 1.6;
   min-height: 100vh;
   overflow-x: hidden;
+}
+
+h1, h2, h3 {
+  font-family: 'Fraunces', Georgia, 'Times New Roman', serif;
 }
 
 /* Circuit canvas behind everything */
@@ -78,7 +84,7 @@ body {
    =========================== */
 
 header {
-  background: hsla(25, 15%, 10%, 0.85);
+  background: rgba(30, 27, 23, 0.85);
   backdrop-filter: blur(var(--glass-blur));
   -webkit-backdrop-filter: blur(var(--glass-blur));
   border-bottom: 1px solid var(--glass-border);
@@ -86,7 +92,7 @@ header {
   position: sticky;
   top: 0;
   z-index: 100;
-  box-shadow: var(--shadow-md), 0 0 40px hsla(45, 95%, 65%, 0.05);
+  box-shadow: var(--shadow-md);
 }
 
 .header-logo {
@@ -96,7 +102,7 @@ header {
 }
 
 .logo-mark {
-  background: linear-gradient(135deg, var(--sf-gold), var(--sf-gold-dark));
+  background: var(--sf-gold);
   color: var(--sf-black);
   font-weight: 800;
   font-size: 15px;
@@ -114,10 +120,7 @@ header {
 .header-titles h1 {
   font-size: 16px;
   font-weight: 700;
-  background: linear-gradient(135deg, var(--sf-gold), var(--sf-gold-light));
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+  color: var(--sf-gold);
   line-height: 1.2;
 }
 
@@ -145,7 +148,7 @@ header {
 .spinner {
   width: 32px;
   height: 32px;
-  border: 3px solid hsla(45, 95%, 65%, 0.2);
+  border: 3px solid rgba(250, 204, 21, 0.2);
   border-top-color: var(--sf-gold);
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
@@ -184,7 +187,7 @@ header {
 
 .tab-nav {
   display: flex;
-  background: hsla(25, 15%, 10%, 0.7);
+  background: rgba(30, 27, 23, 0.7);
   backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--glass-border);
   padding: 0 20px;
@@ -247,10 +250,7 @@ header {
 .tool-header h2 {
   font-size: 18px;
   font-weight: 700;
-  background: linear-gradient(135deg, var(--sf-gold), var(--sf-gold-light));
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+  color: var(--sf-gold);
   margin-bottom: 6px;
 }
 
@@ -294,10 +294,9 @@ header {
 }
 
 .step.active .step-num {
-  background: linear-gradient(135deg, var(--sf-gold-dark), var(--sf-gold));
+  background: var(--sf-gold);
   border-color: var(--sf-gold);
   color: var(--sf-black);
-  box-shadow: 0 0 12px hsla(45, 95%, 65%, 0.4);
 }
 
 .step.completed .step-num {
@@ -369,7 +368,7 @@ header {
 }
 
 .form-section:hover {
-  border-color: hsla(45, 95%, 65%, 0.35);
+  border-color: rgba(250, 204, 21, 0.35);
   box-shadow: var(--shadow-md), var(--shadow-gold);
 }
 
@@ -406,7 +405,7 @@ label {
 }
 
 input, select, textarea {
-  background: hsla(0, 0%, 5%, 0.6);
+  background: rgba(12, 10, 9, 0.6);
   border: 1px solid var(--border);
   border-radius: var(--radius);
   color: var(--foreground);
@@ -420,13 +419,13 @@ input, select, textarea {
 }
 
 input::placeholder, textarea::placeholder {
-  color: hsl(45, 10%, 40%);
+  color: #8A8071;
 }
 
 input:focus, select:focus, textarea:focus {
   outline: none;
   border-color: var(--sf-gold);
-  box-shadow: 0 0 0 3px hsla(45, 95%, 65%, 0.12);
+  box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.12);
 }
 
 select {
@@ -474,13 +473,13 @@ input[type="date"] {
 }
 
 .btn-primary {
-  background: linear-gradient(135deg, var(--sf-gold-dark), var(--sf-gold));
+  background: var(--sf-gold);
   color: var(--sf-black);
-  box-shadow: var(--shadow-sm), 0 0 0 1px hsla(45, 95%, 65%, 0.3);
+  box-shadow: var(--shadow-sm), 0 0 0 1px rgba(250, 204, 21, 0.3);
 }
 
 .btn-primary:hover {
-  background: linear-gradient(135deg, var(--sf-gold), var(--sf-gold-light));
+  background: var(--sf-gold-light);
   transform: translateY(-1px);
   box-shadow: var(--shadow-md), var(--shadow-gold);
 }
@@ -503,7 +502,7 @@ input[type="date"] {
 }
 
 .btn-secondary:hover {
-  border-color: hsla(45, 95%, 65%, 0.4);
+  border-color: rgba(250, 204, 21, 0.4);
   color: var(--sf-gold);
 }
 
@@ -667,7 +666,7 @@ input[type="date"] {
 }
 
 .file-preview-pre {
-  background: hsla(0, 0%, 4%, 0.7);
+  background: rgba(12, 10, 9, 0.7);
   color: var(--muted-foreground);
   font-family: 'JetBrains Mono', 'Menlo', 'SF Mono', monospace;
   font-size: 11px;
@@ -699,12 +698,12 @@ input[type="date"] {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: hsla(45, 95%, 65%, 0.25);
+  background: rgba(250, 204, 21, 0.25);
   border-radius: 99px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: hsla(45, 95%, 65%, 0.45);
+  background: rgba(250, 204, 21, 0.45);
 }
 
 /* ===========================
@@ -712,7 +711,7 @@ input[type="date"] {
    =========================== */
 
 ::selection {
-  background: hsla(45, 95%, 65%, 0.3);
+  background: rgba(250, 204, 21, 0.3);
   color: var(--foreground);
 }
 
