@@ -1,6 +1,9 @@
 /**
  * SFS CIRCUIT-FLOW ANIMATION
- * Golden animated circuit pattern background
+ * Gold particle-network background with twinkling sparkles.
+ * Retuned to match the SmartFlowSite live background effect
+ * (sfs-kit/sfs-bg.js): gold rgb(244, 194, 13) on the page's
+ * warm near-black background, rendered at full strength.
  *
  * Usage:
  * <canvas id="sfs-circuit"></canvas>
@@ -10,26 +13,34 @@
 (function() {
   'use strict';
 
+  /* ---------- CONFIG (matches SmartFlowSite sfs-bg.js) ---------- */
+  const CONFIG = {
+    nodeCount:          45,        // number of drifting nodes
+    connectionDistance: 160,       // max px distance for lines
+    nodeSpeed:          0.28,      // max drift speed (per-node speed is 0.4x–1x of this, ~0.11–0.28 px/frame)
+    nodeRadius:         2.2,       // dot size (px)
+    nodeAlpha:          0.30,      // node fill opacity
+    goldAlpha:          0.14,      // base opacity for lines (fades to 0 at connectionDistance)
+    sparkleCount:       60,        // static twinkling stars
+    sparkleMaxRadius:   1.6,       // max sparkle size (px)
+    sparkleSpeed:       0.008,     // twinkle pulsation speed
+    mobileBreakpoint:   768,       // px — halve nodes/sparkles below this
+    pauseOnHide:        true,      // save CPU when tab hidden
+  };
+  /* -------------------------------------------------------------- */
+
+  const GOLD = '244, 194, 13'; // #F4C20D
+
+  function rand(min, max) { return min + Math.random() * (max - min); }
+
   const CircuitFlow = {
     canvas: null,
     ctx: null,
-    particles: [],
     nodes: [],
-    mouse: { x: null, y: null },
-    config: {
-      particleCount: 80,
-      nodeCount: 30,
-      particleSpeed: 0.3,
-      connectionDistance: 150,
-      mouseRadius: 200,
-      colors: {
-        particle: 'rgba(250, 204, 21, 0.8)',      // Gold particles
-        particleGlow: 'rgba(250, 204, 21, 0.4)',  // Gold glow
-        line: 'rgba(250, 204, 21, 0.2)',          // Gold connections
-        node: 'rgba(250, 204, 21, 0.6)',          // Gold nodes
-      },
-      fadeOnHidden: true,
-    },
+    sparkles: [],
+    animId: null,
+    running: false,
+    config: CONFIG,
 
     init() {
       this.canvas = document.getElementById('sfs-circuit');
@@ -40,10 +51,11 @@
 
       this.ctx = this.canvas.getContext('2d');
       this.resize();
-      this.createParticles();
-      this.createNodes();
+      this.buildNodes();
+      this.buildSparkles();
       this.setupEventListeners();
-      this.animate();
+      this.running = true;
+      this.tick();
     },
 
     resize() {
@@ -51,210 +63,147 @@
       this.canvas.height = window.innerHeight;
     },
 
-    createParticles() {
-      this.particles = [];
-      for (let i = 0; i < this.config.particleCount; i++) {
-        this.particles.push({
-          x: Math.random() * this.canvas.width,
-          y: Math.random() * this.canvas.height,
-          vx: (Math.random() - 0.5) * this.config.particleSpeed,
-          vy: (Math.random() - 0.5) * this.config.particleSpeed,
-          radius: Math.random() * 2 + 1,
-        });
-      }
-    },
-
-    createNodes() {
+    buildNodes() {
+      const count = window.innerWidth < this.config.mobileBreakpoint
+        ? Math.ceil(this.config.nodeCount / 2)
+        : this.config.nodeCount;
       this.nodes = [];
-      for (let i = 0; i < this.config.nodeCount; i++) {
+      for (let i = 0; i < count; i++) {
+        const angle = rand(0, Math.PI * 2);
+        const speed = rand(this.config.nodeSpeed * 0.4, this.config.nodeSpeed);
         this.nodes.push({
-          x: Math.random() * this.canvas.width,
-          y: Math.random() * this.canvas.height,
-          radius: Math.random() * 3 + 2,
-          pulse: Math.random() * Math.PI * 2,
+          x:  rand(0, this.canvas.width),
+          y:  rand(0, this.canvas.height),
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
         });
       }
     },
 
-    updateParticles() {
-      this.particles.forEach(particle => {
-        // Update position
-        particle.x += particle.vx;
-        particle.y += particle.vy;
-
-        // Bounce off edges
-        if (particle.x < 0 || particle.x > this.canvas.width) {
-          particle.vx *= -1;
-        }
-        if (particle.y < 0 || particle.y > this.canvas.height) {
-          particle.vy *= -1;
-        }
-
-        // Mouse interaction
-        if (this.mouse.x !== null && this.mouse.y !== null) {
-          const dx = this.mouse.x - particle.x;
-          const dy = this.mouse.y - particle.y;
-          const distance = Math.sqrt(dx * dx + dy * dy);
-
-          if (distance < this.config.mouseRadius) {
-            const force = (this.config.mouseRadius - distance) / this.config.mouseRadius;
-            particle.vx += (dx / distance) * force * 0.02;
-            particle.vy += (dy / distance) * force * 0.02;
-          }
-        }
-
-        // Limit speed
-        const speed = Math.sqrt(particle.vx * particle.vx + particle.vy * particle.vy);
-        if (speed > 2) {
-          particle.vx = (particle.vx / speed) * 2;
-          particle.vy = (particle.vy / speed) * 2;
-        }
-      });
-    },
-
-    drawParticles() {
-      this.particles.forEach(particle => {
-        // Glow effect
-        this.ctx.beginPath();
-        const gradient = this.ctx.createRadialGradient(
-          particle.x, particle.y, 0,
-          particle.x, particle.y, particle.radius * 3
-        );
-        gradient.addColorStop(0, this.config.colors.particleGlow);
-        gradient.addColorStop(1, 'rgba(250, 204, 21, 0)');
-        this.ctx.fillStyle = gradient;
-        this.ctx.arc(particle.x, particle.y, particle.radius * 3, 0, Math.PI * 2);
-        this.ctx.fill();
-
-        // Particle core
-        this.ctx.beginPath();
-        this.ctx.fillStyle = this.config.colors.particle;
-        this.ctx.arc(particle.x, particle.y, particle.radius, 0, Math.PI * 2);
-        this.ctx.fill();
-      });
-    },
-
-    drawConnections() {
-      this.particles.forEach((p1, i) => {
-        this.particles.slice(i + 1).forEach(p2 => {
-          const dx = p1.x - p2.x;
-          const dy = p1.y - p2.y;
-          const distance = Math.sqrt(dx * dx + dy * dy);
-
-          if (distance < this.config.connectionDistance) {
-            const opacity = 1 - (distance / this.config.connectionDistance);
-            this.ctx.beginPath();
-            this.ctx.strokeStyle = `rgba(250, 204, 21, ${opacity * 0.2})`;
-            this.ctx.lineWidth = opacity * 2;
-            this.ctx.moveTo(p1.x, p1.y);
-            this.ctx.lineTo(p2.x, p2.y);
-            this.ctx.stroke();
-          }
+    buildSparkles() {
+      const count = window.innerWidth < this.config.mobileBreakpoint
+        ? Math.ceil(this.config.sparkleCount / 2)
+        : this.config.sparkleCount;
+      this.sparkles = [];
+      for (let i = 0; i < count; i++) {
+        this.sparkles.push({
+          x:     rand(0, this.canvas.width),
+          y:     rand(0, this.canvas.height),
+          r:     rand(0.3, this.config.sparkleMaxRadius),
+          phase: rand(0, Math.PI * 2),
+          speed: rand(this.config.sparkleSpeed * 0.5, this.config.sparkleSpeed * 1.5),
         });
-      });
-    },
-
-    drawNodes() {
-      const time = Date.now() * 0.001;
-
-      this.nodes.forEach(node => {
-        // Pulsing effect
-        const pulse = Math.sin(time + node.pulse) * 0.5 + 0.5;
-        const radius = node.radius + pulse * 2;
-
-        // Node glow
-        this.ctx.beginPath();
-        const gradient = this.ctx.createRadialGradient(
-          node.x, node.y, 0,
-          node.x, node.y, radius * 4
-        );
-        gradient.addColorStop(0, `rgba(250, 204, 21, ${0.3 * pulse})`);
-        gradient.addColorStop(1, 'rgba(250, 204, 21, 0)');
-        this.ctx.fillStyle = gradient;
-        this.ctx.arc(node.x, node.y, radius * 4, 0, Math.PI * 2);
-        this.ctx.fill();
-
-        // Node core
-        this.ctx.beginPath();
-        this.ctx.fillStyle = this.config.colors.node;
-        this.ctx.arc(node.x, node.y, radius, 0, Math.PI * 2);
-        this.ctx.fill();
-
-        // Node ring
-        this.ctx.beginPath();
-        this.ctx.strokeStyle = `rgba(250, 204, 21, ${pulse})`;
-        this.ctx.lineWidth = 2;
-        this.ctx.arc(node.x, node.y, radius + 5, 0, Math.PI * 2);
-        this.ctx.stroke();
-      });
-    },
-
-    render() {
-      // Clear canvas with fade effect
-      this.ctx.fillStyle = 'rgba(12, 10, 9, 0.1)';
-      this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
-
-      this.drawConnections();
-      this.drawParticles();
-      this.drawNodes();
-    },
-
-    animate() {
-      if (!document.hidden || !this.config.fadeOnHidden) {
-        this.updateParticles();
-        this.render();
       }
-      requestAnimationFrame(() => this.animate());
+    },
+
+    draw() {
+      const ctx = this.ctx;
+      const W = this.canvas.width;
+      const H = this.canvas.height;
+      ctx.clearRect(0, 0, W, H);
+
+      /* — Twinkle sparkles — */
+      for (const s of this.sparkles) {
+        s.phase += s.speed;
+        const brightness = 0.5 + 0.5 * Math.sin(s.phase);
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r * brightness, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(' + GOLD + ', ' + (brightness * 0.45) + ')';
+        ctx.fill();
+      }
+
+      /* — Particle network — */
+      const maxDist = this.config.connectionDistance;
+      const maxDistSq = maxDist * maxDist;
+
+      for (let i = 0; i < this.nodes.length; i++) {
+        const n = this.nodes[i];
+
+        /* Move, bouncing off edges */
+        n.x += n.vx;
+        n.y += n.vy;
+        if (n.x < 0 || n.x > W) n.vx *= -1;
+        if (n.y < 0 || n.y > H) n.vy *= -1;
+
+        /* Connections */
+        for (let j = i + 1; j < this.nodes.length; j++) {
+          const other = this.nodes[j];
+          const dx = other.x - n.x;
+          const dy = other.y - n.y;
+          const distSq = dx * dx + dy * dy;
+          if (distSq < maxDistSq) {
+            const alpha = (1 - Math.sqrt(distSq) / maxDist) * this.config.goldAlpha;
+            ctx.beginPath();
+            ctx.moveTo(n.x, n.y);
+            ctx.lineTo(other.x, other.y);
+            ctx.strokeStyle = 'rgba(' + GOLD + ', ' + alpha + ')';
+            ctx.lineWidth = 1;
+            ctx.stroke();
+          }
+        }
+
+        /* Node dot */
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, this.config.nodeRadius, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(' + GOLD + ', ' + this.config.nodeAlpha + ')';
+        ctx.fill();
+      }
+    },
+
+    tick() {
+      if (!this.running) return;
+      this.draw();
+      this.animId = requestAnimationFrame(() => this.tick());
     },
 
     setupEventListeners() {
-      // Resize handler
+      let resizeTimer;
       window.addEventListener('resize', () => {
-        this.resize();
-        this.createParticles();
-        this.createNodes();
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => {
+          this.resize();
+          this.buildNodes();
+          this.buildSparkles();
+        }, 120);
       });
 
-      // Mouse movement
-      window.addEventListener('mousemove', (e) => {
-        this.mouse.x = e.clientX;
-        this.mouse.y = e.clientY;
-      });
-
-      // Mouse leave
-      window.addEventListener('mouseleave', () => {
-        this.mouse.x = null;
-        this.mouse.y = null;
-      });
-
-      // Visibility change (pause when tab hidden)
-      document.addEventListener('visibilitychange', () => {
-        if (!document.hidden && this.config.fadeOnHidden) {
-          // Resume animation
-          this.ctx.fillStyle = 'rgba(12, 10, 9, 1)';
-          this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
-        }
-      });
+      // Pause when the tab is hidden, resume when visible again
+      if (this.config.pauseOnHide) {
+        document.addEventListener('visibilitychange', () => {
+          if (document.hidden) {
+            this.running = false;
+            cancelAnimationFrame(this.animId);
+          } else if (this.canvas) {
+            this.running = true;
+            this.tick();
+          }
+        });
+      }
     },
 
     // Public API
     setConfig(options) {
       Object.assign(this.config, options);
-      this.createParticles();
-      this.createNodes();
+      this.buildNodes();
+      this.buildSparkles();
     },
 
     pause() {
-      this.config.fadeOnHidden = true;
+      this.running = false;
+      cancelAnimationFrame(this.animId);
     },
 
     resume() {
-      this.config.fadeOnHidden = false;
+      if (!this.running && this.canvas) {
+        this.running = true;
+        this.tick();
+      }
     },
 
     destroy() {
-      this.particles = [];
+      this.pause();
       this.nodes = [];
+      this.sparkles = [];
       if (this.canvas) {
         this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
       }
