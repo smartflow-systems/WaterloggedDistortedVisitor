@@ -15,6 +15,15 @@ async function initDb() {
       created_at TIMESTAMPTZ DEFAULT NOW()
     );
 
+    CREATE TABLE IF NOT EXISTS password_reset_tokens (
+      id SERIAL PRIMARY KEY,
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      token_hash TEXT NOT NULL UNIQUE,
+      expires_at TIMESTAMPTZ NOT NULL,
+      used_at TIMESTAMPTZ,
+      created_at TIMESTAMPTZ DEFAULT NOW()
+    );
+
     CREATE TABLE IF NOT EXISTS user_settings (
       user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
       business_name TEXT DEFAULT 'SmartFlow Systems',
@@ -66,6 +75,48 @@ async function createUser(name, email, passwordHash) {
   const user = r.rows[0];
   await pool.query("INSERT INTO user_settings (user_id) VALUES ($1)", [user.id]);
   return user;
+}
+
+/* ─────────────────────── PASSWORD RESET ─────────────────────── */
+
+// Storing a new token invalidates every previous outstanding token
+// for the user, so only the most recent reset link can ever work.
+async function createPasswordResetToken(userId, tokenHash, expiresAt) {
+  await pool.query(
+    "UPDATE password_reset_tokens SET used_at = NOW() WHERE user_id = $1 AND used_at IS NULL",
+    [userId]
+  );
+  const r = await pool.query(
+    "INSERT INTO password_reset_tokens (user_id, token_hash, expires_at) VALUES ($1, $2, $3) RETURNING *",
+    [userId, tokenHash, expiresAt]
+  );
+  return r.rows[0];
+}
+
+async function getPasswordResetToken(tokenHash) {
+  const r = await pool.query("SELECT * FROM password_reset_tokens WHERE token_hash = $1", [tokenHash]);
+  return r.rows[0] || null;
+}
+
+async function markPasswordResetTokenUsed(id) {
+  await pool.query("UPDATE password_reset_tokens SET used_at = NOW() WHERE id = $1", [id]);
+}
+
+async function invalidateUserResetTokens(userId) {
+  await pool.query(
+    "UPDATE password_reset_tokens SET used_at = NOW() WHERE user_id = $1 AND used_at IS NULL",
+    [userId]
+  );
+}
+
+async function updateUserPassword(userId, passwordHash) {
+  await pool.query("UPDATE users SET password_hash = $1 WHERE id = $2", [passwordHash, userId]);
+}
+
+// Sessions are server-side rows in the connect-pg-simple "session" table,
+// and the session JSON stores the signed-in user's id as `userId`.
+async function deleteUserSessions(userId) {
+  await pool.query("DELETE FROM session WHERE sess ->> 'userId' = $1", [String(userId)]);
 }
 
 async function getUserSettings(userId) {
@@ -157,6 +208,8 @@ async function downgradeUserToFree(stripeCustomerId) {
 
 module.exports = {
   pool, initDb, getUserByEmail, getUserById, createUser,
+  createPasswordResetToken, getPasswordResetToken, markPasswordResetTokenUsed,
+  invalidateUserResetTokens, updateUserPassword, deleteUserSessions,
   getUserSettings, saveUserSettings, getUsage, incrementUsage,
   canGenerate, upgradeUserToPaid, setStripeCustomerId,
   getUserByStripeCustomer, downgradeUserToFree, FREE_LIMIT

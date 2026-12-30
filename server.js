@@ -11,6 +11,8 @@ if (process.env.STRIPE_SECRET_KEY) {
 
 const db = require("./db");
 const gen = require("./generators");
+const resetTokens = require("./password-reset");
+const mail = require("./mail");
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -75,6 +77,91 @@ app.post("/auth/login", async (req, res) => {
     res.json({ ok: true, user: { id: user.id, name: user.name, email: user.email, plan: user.plan } });
   } catch (err) {
     console.error("Login error:", err);
+    res.status(500).json({ error: "Something went wrong. Please try again." });
+  }
+});
+
+/* ─────────────────────── PASSWORD RESET ─────────────────────── */
+
+// Simple in-memory rate limit (no rate-limit middleware exists in this
+// codebase): at most 5 reset requests per IP + email in 15 minutes.
+const RESET_WINDOW_MS = 15 * 60 * 1000;
+const RESET_MAX_ATTEMPTS = 5;
+const resetAttempts = new Map();
+
+function isResetRateLimited(req, email) {
+  const key = `${req.ip || "unknown"}:${String(email || "").toLowerCase()}`;
+  const now = Date.now();
+  const hits = (resetAttempts.get(key) || []).filter((t) => now - t < RESET_WINDOW_MS);
+  hits.push(now);
+  resetAttempts.set(key, hits);
+  return hits.length > RESET_MAX_ATTEMPTS;
+}
+
+app.post("/auth/forgot-password", async (req, res) => {
+  const { email } = req.body || {};
+  if (!email) return res.status(400).json({ error: "Email is required." });
+
+  if (isResetRateLimited(req, email)) {
+    return res.status(429).json({ error: "Too many reset requests. Please wait a while and try again." });
+  }
+
+  // Always exactly this response, whether or not the account exists, so
+  // the endpoint can't be used to check which emails have accounts.
+  const neutral = {
+    ok: true,
+    message: "If an account exists for that email address, you will receive a password reset link.",
+  };
+
+  try {
+    const user = await db.getUserByEmail(email);
+    if (user) {
+      const token = resetTokens.generateResetToken();
+      await db.createPasswordResetToken(
+        user.id,
+        resetTokens.hashResetToken(token),
+        resetTokens.tokenExpiry()
+      );
+      const origin = `${req.protocol}://${req.get("host")}`;
+      const resetUrl = `${origin}/reset-password.html?token=${token}`;
+      const result = await mail.sendPasswordResetEmail({ to: user.email, resetUrl });
+      if (!result.sent) {
+        console.warn(`[password-reset] Reset requested for user ${user.id}, but no email was sent (${result.reason}).`);
+      }
+    }
+  } catch (err) {
+    console.error("Forgot password error:", err);
+  }
+  res.json(neutral);
+});
+
+app.post("/auth/reset-password", async (req, res) => {
+  try {
+    const { token, password } = req.body || {};
+    if (!token || !password)
+      return res.status(400).json({ error: "A reset token and a new password are required." });
+    if (password.length < 8)
+      return res.status(400).json({ error: "Password must be at least 8 characters." });
+
+    // One generic error for missing, used and expired tokens alike.
+    const genericError = "This reset link is invalid or has expired. Please request a new one.";
+    const record = await db.getPasswordResetToken(resetTokens.hashResetToken(token));
+    if (!record || record.used_at || resetTokens.isTokenExpired(record.expires_at)) {
+      return res.status(400).json({ error: genericError });
+    }
+
+    const hash = await bcrypt.hash(password, 12);
+    await db.updateUserPassword(record.user_id, hash);
+    await db.markPasswordResetTokenUsed(record.id);
+    await db.invalidateUserResetTokens(record.user_id);
+    try {
+      await db.deleteUserSessions(record.user_id);
+    } catch (err) {
+      console.error("Could not clear sessions after password reset:", err);
+    }
+    res.json({ ok: true, message: "Your password has been reset. Please sign in with your new password." });
+  } catch (err) {
+    console.error("Reset password error:", err);
     res.status(500).json({ error: "Something went wrong. Please try again." });
   }
 });
